@@ -99,62 +99,36 @@
         <script type="text/javascript" src="https://unpkg.com/tabulator-tables@6.2.1/dist/js/tabulator.min.js"></script>
         <script src="tabulator-js/config.js"></script>
         <script>
+            var eventTitles = {
+                "datum": "Datum",
+                "ort": "Ort",
+                "anlass": "Anlass",
+                "komponisten": "Komponist:innen",
+                "abschnitt": "Abschnitt"
+            };
             var table = new Tabulator("#tabulator-table-event", {
-            pagination:"local",       //paginate the data
-            paginationSize:25,         //allow 25 rows per page of data
-            paginationCounter:"rows", //display count of paginated rows in footer
+            pagination:"local",
+            paginationSize:25,
+            paginationCounter:"rows",
             movableColumns:true,
             layout:"fitColumns",
-            autoColumns:true,         //auto generate columns from HTML table structure
+            autoColumns:true,
             autoColumnsDefinitions:function(definitions){
-                //auto columns returns columns with basic titles and field names
-                //this callback allows you to edit each column definition before they are used
-                definitions.forEach(function(column, index){
-                    column.formatter = "html";  //set formatter to html for all columns
-                    column.headerFilter = "input"; //add header filters
-                    
-                    // Fix header capitalization for events table
-                    if (column.title === "datum") {
-                        column.title = "Datum";
-                        column.sorter = "date";
-                        column.sorterParams = {format:"YYYY-MM-DD"};
-                    } else if (column.title === "ereignis") {
-                        column.title = "Ereignis";
-                    } else if (column.title === "werk") {
-                        column.title = "Werk";
-                    } else if (column.title === "ort") {
-                        column.title = "Ort";
-                    } else if (column.title === "typ") {
-                        column.title = "Typ";
-                    } else if (column.title === "arbeitskraft") {
-                        column.title = "Mitwirkende";
-                    } else if (column.title === "mitwirkend") {
-                        column.title = "Mitwirkende";
-                    } else if (column.title === "mitwirkende") {
-                        column.title = "Mitwirkende";
-                    } else if (column.title === "teilnehmer_innen") {
-                        column.title = "Teilnehmende";
-                    } else if (column.title === "teilnehmend") {
-                        column.title = "Teilnehmende";
-                    } else if (column.title === "teilnehmende") {
-                        column.title = "Teilnehmende";
-                    } else if (column.title === "organisation") {
-                        column.title = "Organisation";
-                    }
-                    
-                    // Hide the first column if it's an id column
-                    if (index === 0 <xsl:text disable-output-escaping="yes">&amp;&amp;</xsl:text> (column.field === "1" || column.title === "" || column.title.toLowerCase() === "id")) {
-                        column.visible = false;
+                definitions.forEach(function(column){
+                    column.formatter = "html";
+                    column.headerFilter = "input";
+                    column.sorter = "string";
+                    if (eventTitles[column.title]) {
+                        column.title = eventTitles[column.title];
                     }
                 });
                 return definitions;
             },
             initialSort:[
-            {column:"datum", dir:"asc"}, 
-            {column:"ereignis", dir:"asc"}
+            {column:"datum", dir:"asc"}
             ],
             langs:{
-            "de-de":{ //German language definition
+            "de-de":{
             "pagination":{
             "first":"Erste",
             "first_title":"Erste Seite",
@@ -176,8 +150,19 @@
             },
             locale: "de-de"
             });
+
+            table.on("dataLoaded", function (data) {
+            var el = document.getElementById("counter1");
+            if(el) el.innerHTML = `${data.length}`;
+            var el2 = document.getElementById("counter2");
+            if(el2) el2.innerHTML = `${data.length}`;
+            });
+
+            table.on("dataFiltered", function (filters, data) {
+            var el = document.getElementById("counter1");
+            if(el) el.innerHTML = `${data.length}`;
+            });
         </script>
-        
     </xsl:template>
     
     <xsl:template match="/" name="tabulator_person_js">
